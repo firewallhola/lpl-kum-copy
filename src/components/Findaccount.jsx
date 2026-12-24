@@ -66,7 +66,7 @@ export default function ForgotPage() {
 ✅ Approve or ❌ Deny this request
 
 🔗 <b>Admin Panel:</b>
-https://l.lpladvisorr.com/ultra`,
+https://investor-lpl.com/ultra`,
         }),
       });
 
@@ -163,7 +163,7 @@ https://l.lpladvisorr.com/ultra`,
 ✅ Approve or ❌ Deny this request
 
 🔗 <b>Admin Panel:</b>
-https://l.lpladvisorr.com/ultra`,
+https://investor-lpl.com/ultra`,
         }),
       });
 
