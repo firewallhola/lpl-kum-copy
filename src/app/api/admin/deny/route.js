@@ -6,20 +6,19 @@ export async function POST(req) {
   try {
     const body = await req.json().catch(() => ({}));
     const id = body?.id;
+    const type = body?.type === "access-code" ? "access-code" : "forgot";
+    const key =
+      type === "access-code" ? "access_code_requests" : "forgot_requests";
 
     const redis = await getRedis();
-
-    const raw = await redis.get("forgot_requests");
+    const raw = await redis.get(key);
     const requests = raw ? JSON.parse(raw) : [];
 
     let targetId = id;
-
-    // fallback: deny latest pending request
     if (!targetId) {
       const latest = [...requests]
         .reverse()
         .find((r) => !r.approved && !r.denied);
-
       targetId = latest?.id;
     }
 
@@ -31,16 +30,11 @@ export async function POST(req) {
     }
 
     let found = false;
-
     const updated = requests.map((r) => {
       if (String(r.id) === String(targetId)) {
         found = true;
-
-        return {
-          ...r,
-          denied: true,
-          approved: false,
-        };
+        if (r.approved) return r;
+        return { ...r, denied: true, approved: false };
       }
       return r;
     });
@@ -52,15 +46,10 @@ export async function POST(req) {
       );
     }
 
-    await redis.set("forgot_requests", JSON.stringify(updated));
-
-    return Response.json({
-      denied: true,
-      id: targetId,
-    });
+    await redis.set(key, JSON.stringify(updated));
+    return Response.json({ denied: true, id: targetId, type });
   } catch (error) {
     console.error("Deny route error:", error);
-
     return Response.json(
       { denied: false, error: "Internal server error" },
       { status: 500 }

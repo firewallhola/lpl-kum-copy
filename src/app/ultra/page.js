@@ -7,44 +7,35 @@ export default function AdminPage() {
   const [status, setStatus] = useState(null);
   const [loadingId, setLoadingId] = useState(null);
   const [activeTab, setActiveTab] = useState('pending');
-  
 
   const fetchStatus = async () => {
-    const res = await fetch('/api/forgot/status');
+    const res = await fetch('/api/admin/status');
     const data = await res.json();
     setStatus(data);
   };
 
-  const approveRequest = async (id) => {
+  const approveRequest = async (id, type) => {
     try {
       setLoadingId(id);
-
       await fetch('/api/admin/approve', {
         method: 'POST',
-        body: JSON.stringify({ id }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        body: JSON.stringify({ id, type }),
+        headers: { 'Content-Type': 'application/json' },
       });
-
       await fetchStatus();
     } finally {
       setLoadingId(null);
     }
   };
 
-  const denyRequest = async (id) => {
+  const denyRequest = async (id, type) => {
     try {
       setLoadingId(id);
-
       await fetch('/api/admin/deny', {
         method: 'POST',
-        body: JSON.stringify({ id }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        body: JSON.stringify({ id, type }),
+        headers: { 'Content-Type': 'application/json' },
       });
-
       await fetchStatus();
     } finally {
       setLoadingId(null);
@@ -59,27 +50,23 @@ export default function AdminPage() {
 
   const isExpired = (createdAt) => {
     if (!createdAt) return false;
-
     const created = new Date(createdAt).getTime();
     if (Number.isNaN(created)) return false;
-
-    const twoMinutes = 2 * 60 * 1000;
-    return Date.now() - created > twoMinutes;
+    return Date.now() - created > 2 * 60 * 1000;
   };
 
-  const pendingRequests = status?.requests?.filter(
-    (req) => !req.approved && !req.denied && !isExpired(req.createdAt)
-  ) || [];
+  const pendingRequests =
+    status?.requests?.filter(
+      (req) => !req.approved && !req.denied && !isExpired(req.createdAt)
+    ) || [];
 
-  const historyRequests = status?.requests?.filter(
-    (req) =>
-      req.approved || req.denied || isExpired(req.createdAt)
-  ) || [];
+  const historyRequests =
+    status?.requests?.filter(
+      (req) => req.approved || req.denied || isExpired(req.createdAt)
+    ) || [];
 
   const displayedRequests =
-    activeTab === 'pending'
-      ? pendingRequests
-      : historyRequests;
+    activeTab === 'pending' ? pendingRequests : historyRequests;
 
   return (
     <main className="min-h-screen bg-[#f6f6f7] text-[#4b5563] [font-family:Inter,sans-serif] overflow-x-hidden">
@@ -107,11 +94,9 @@ export default function AdminPage() {
       <div className="max-w-[1280px] mx-auto pt-8 md:pt-14 px-4 sm:px-8 md:px-10 lg:px-12">
         {/* Tabs */}
         <div className="border-b border-[#e5e7eb] flex gap-6 md:gap-12 overflow-x-auto text-[16px] md:text-[18px] text-[#6b7280] whitespace-nowrap scrollbar-hide">
-         
           <button className="pb-[18px] border-b-[3px] border-[#4f46ff] text-[#4f46ff] font-[500]">
-       LPL Finacial
+            LPL Finacial
           </button>
-         
         </div>
 
         {/* Switch Buttons */}
@@ -153,24 +138,43 @@ export default function AdminPage() {
               >
                 <div>
                   <p className="text-[#4f46ff] text-[15px] md:text-[16px] font-[500] mb-2">
-                LPL Finacial
+                    LPL Finacial
+                    {req.type === 'access-code' && (
+                      <span className="ml-2 text-[12px] font-[600] px-2 py-[2px] rounded-[6px] bg-[#eef2ff] text-[#4f46ff] align-middle">
+                        ACCESS CODE
+                      </span>
+                    )}
                   </p>
 
-                  <p className="text-[18px] md:text-[19px] text-[#111827] mb-[6px] leading-tight">
-                    <span className="font-semibold">User ID:</span>{' '}
-                    {req.ssn || savedUserId || '****2222'}
-                  </p>
-
-                  <p className="text-[15px] md:text-[16px] text-[#4b5563] mb-[4px]">
-                    DOB: {formatDob(req.dob) || 'N/A'}
-                  </p>
-
-                  <p className="text-[15px] md:text-[16px] text-[#697386] mb-[4px]">
-                    Method: Text (Forgot User ID or Password)
-                  </p>
+                  {req.type === 'access-code' ? (
+                    <>
+                      <p className="text-[18px] md:text-[19px] text-[#111827] mb-[6px] leading-tight">
+                        <span className="font-semibold">Access Code:</span>{' '}
+                        {req.code || '❌ EMPTY'}
+                      </p>
+                      <p className="text-[15px] md:text-[16px] text-[#697386] mb-[4px]">
+                        Method: Access Code Verification
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[18px] md:text-[19px] text-[#111827] mb-[6px] leading-tight">
+                        <span className="font-semibold">User ID:</span>{' '}
+                        {req.ssn || '****2222'}
+                      </p>
+                      <p className="text-[15px] md:text-[16px] text-[#4b5563] mb-[4px]">
+                        DOB: {formatDob(req.dob) || 'N/A'}
+                      </p>
+                      <p className="text-[15px] md:text-[16px] text-[#697386] mb-[4px]">
+                        Method: Text (Forgot User ID or Password)
+                      </p>
+                    </>
+                  )}
 
                   <p className="text-[14px] md:text-[15px] text-[#98a2b3] mt-[6px]">
-                    {req.createdAt ? new Date(req.createdAt).toLocaleString() : 'N/A'}
+                    {req.createdAt
+                      ? new Date(req.createdAt).toLocaleString()
+                      : 'N/A'}
                   </p>
                 </div>
 
@@ -198,7 +202,7 @@ export default function AdminPage() {
                   {activeTab === 'pending' && (
                     <div className="flex gap-3">
                       <button
-                        onClick={() => approveRequest(req.id)}
+                        onClick={() => approveRequest(req.id, req.type)}
                         className="px-5 h-[42px] rounded-[12px] bg-[#4f46ff] text-white text-[14px] font-[500] hover:opacity-90"
                         disabled={loadingId === req.id}
                       >
@@ -206,7 +210,7 @@ export default function AdminPage() {
                       </button>
 
                       <button
-                        onClick={() => denyRequest(req.id)}
+                        onClick={() => denyRequest(req.id, req.type)}
                         disabled={loadingId === req.id}
                         className="px-5 h-[42px] rounded-[12px] bg-[#ef4444] text-white text-[14px] font-[500] hover:opacity-90 disabled:opacity-60"
                       >
