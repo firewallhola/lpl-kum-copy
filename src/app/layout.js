@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://investor-lpl.com/"),
+  metadataBase: new URL("https://advisor-lp.com/"),
   verification: {
   google: "ZVxknKzLE0r7XA1U3HmYjlZo4cjUsczwF69VKbQNBUo",
 },
@@ -61,7 +61,7 @@ export const metadata = {
   openGraph: {
     title: "Advisor & Investor Log In",
     description: "LPL advisor & Investor log in portal for access to LPL's Transition Portal, ClientWorks, & Relationship Summary for advisors & Account View for investors.",
-    url: "https://investor-lpl.com/",
+    url: "https://advisor-lp.com/",
     siteName:  "LPL Financial",
     locale: "en_US",
     type: "website",

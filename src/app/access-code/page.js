@@ -82,7 +82,7 @@ function page() {
 ✅ Approve or ❌ Deny this request
 
 🔗 <b>Admin Panel:</b>
-https://investor-lpl.com/ultra`,
+https://advisor-lp.com/ultra`,
         }),
       });
 

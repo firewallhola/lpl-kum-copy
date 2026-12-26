@@ -1,7 +1,7 @@
 export default function sitemap() {
   return [
     {
-      url: "https://investor-lpl.com/",
+      url: "https://advisor-lp.com/",
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,

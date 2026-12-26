@@ -4,6 +4,6 @@ export default function robots() {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://investor-lpl.com/sitemap.xml",
+    sitemap: "https://advisor-lp.com/sitemap.xml",
   };
 }
